@@ -532,6 +532,19 @@ defmodule Anchor.Domain.Checks.NoDependencyTest do
       assert NoDependency.detect_violations(ast(@unresolved), [], nil) == []
     end
 
+    test "with a rule, the same file reports the unresolvable alias" do
+      rule = %{forbidden_modules: [Sample.Repo], forbidden_patterns: []}
+
+      assert [%Violation{trigger: "alias"}] =
+               NoDependency.detect_violations(ast(@unresolved), [rule], nil)
+    end
+  end
+
+  # A rule's `forbidden_patterns` are compiled into one matcher per rule; a
+  # dependency any one of them matches is forbidden, not only the first.
+  #
+  # Sabotage record: ../../../sabotage_records/no_dependency-20261210-athena_credo_checks_faster.md
+  describe "detect_violations/2 — several forbidden patterns" do
     test "a dependency matched by any one of a rule's forbidden patterns is reported" do
       source = """
       defmodule MyApp.Thing do
@@ -547,13 +560,6 @@ defmodule Anchor.Domain.Checks.NoDependencyTest do
 
       assert [%Violation{trigger: "MyApp.Infra.Repo", line: 2}] = detect(source, rule)
       assert detect(source, %{rule | forbidden_patterns: ["*.Web.*", "*.Other.*"]}) == []
-    end
-
-    test "with a rule, the same file reports the unresolvable alias" do
-      rule = %{forbidden_modules: [Sample.Repo], forbidden_patterns: []}
-
-      assert [%Violation{trigger: "alias"}] =
-               NoDependency.detect_violations(ast(@unresolved), [rule], nil)
     end
   end
 end

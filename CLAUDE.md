@@ -48,12 +48,15 @@ without changing what any rule sees:
   content hash), and re-parses only a file Credo could not parse or never
   loaded. `test/anchor/check/source_test.exs` holds the read equal to the
   re-parse over every fixture source.
-- **Compile a glob once per run, never per file.** Code that tests one rule or
-  glob against many files or names builds a predicate once
+- **Compile a glob once, not once per item it is tested against.** Code that
+  tests one rule or glob against many files or names builds a predicate once
   (`RuleMatching.selector/1`, `GlobPattern.path_matcher/2`,
-  `GlobPattern.module_pattern_matcher/1`) and calls it per item. The
-  per-call functions (`rule_matches_file?/2`, `matches_pattern?/2`, ...) are
-  those predicates applied once, so there is one implementation of each.
+  `GlobPattern.module_pattern_matcher/1`) and calls it per item: Lint and
+  `RuleCoverage` build each rule's selector once per run, and `NoDependency`
+  compiles a rule's `forbidden_patterns` once per file, not once per
+  dependency. The per-call functions (`rule_matches_file?/2`,
+  `matches_pattern?/2`, ...) are those predicates applied once, so there is
+  one implementation of each; a caller that tests one glob once may use them.
 
 ### Buckets (ADR 001)
 

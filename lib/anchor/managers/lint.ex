@@ -145,9 +145,10 @@ defmodule Anchor.Managers.Lint do
           root: root!(opts, detector, rules)
         }
 
-        # Each file is parsed as it is checked and dropped afterwards, so a run
-        # never holds every file's AST at once. Only its facts are kept, for the
-        # selection floor.
+        # Each file's AST is acquired as it is checked (read from Credo's own
+        # table for a file Credo parsed, `Anchor.Check.Source.ast/1`) and
+        # dropped afterwards, so this run holds no file's AST past its turn.
+        # Only its facts are kept, for the selection floor.
         results = Enum.map(source_files, &result_for_file(&1, run_context))
 
         file_results =
