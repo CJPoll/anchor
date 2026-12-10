@@ -46,7 +46,10 @@ defmodule Anchor.Domain.RuleCoverage do
   def below_floor(rules, facts, engine_of \\ &engine/1) do
     rules
     |> ast_rules(engine_of)
-    |> Enum.map(&{&1, Enum.count(facts, fn file -> may_select?(&1, file) end)})
+    |> Enum.map(fn rule ->
+      may_select? = may_select(rule)
+      {rule, Enum.count(facts, may_select?)}
+    end)
     |> Enum.filter(fn {rule, selected} -> selected < min_files(rule) end)
   end
 
@@ -70,7 +73,7 @@ defmodule Anchor.Domain.RuleCoverage do
     for rule <- ast_rules(rules, engine_of),
         allowed = Map.get(rule, :allowed_callers) || [],
         allowed != [],
-        selected = Enum.filter(facts, &may_select?(rule, &1)),
+        selected = Enum.filter(facts, may_select(rule)),
         selected != [] and not Enum.any?(selected, &unparsed?/1),
         missing = AllowedCallers.missing(allowed, Enum.flat_map(selected, &defined_modules/1)),
         missing != [],
@@ -106,11 +109,18 @@ defmodule Anchor.Domain.RuleCoverage do
     if type in RuleSchema.rule_types(), do: RuleSchema.engine(type), else: :ast
   end
 
-  defp may_select?(rule, %{parsed?: false} = file) do
-    RuleMatching.rule_matches_file?(rule, file) or not path_selected?(rule)
-  end
+  # Whether `rule` may select a file: its selector (its globs compiled once,
+  # for every file of the run), or, for an unparsed file, also any rule that
+  # does not select by path, since that file's modules and uses are unknown.
+  defp may_select(rule) do
+    selects? = RuleMatching.selector(rule)
+    path_selected? = path_selected?(rule)
 
-  defp may_select?(rule, file), do: RuleMatching.rule_matches_file?(rule, file)
+    fn
+      %{parsed?: false} = file -> selects?.(file) or not path_selected?
+      file -> selects?.(file)
+    end
+  end
 
   defp path_selected?(rule), do: match?([_ | _], Map.get(rule, :paths))
 

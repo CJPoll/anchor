@@ -42,9 +42,7 @@ defmodule Anchor.Domain.GlobPattern do
   Every other character is a literal.
   """
   @spec matches_pattern?(String.t(), String.t()) :: boolean()
-  def matches_pattern?(path, pattern) do
-    Regex.match?(to_regex(pattern, :path), path)
-  end
+  def matches_pattern?(path, pattern), do: path_matcher([pattern], false).(path)
 
   @doc """
   Returns `true` when `path` matches a recursive glob `pattern` (with `**`).
@@ -55,8 +53,22 @@ defmodule Anchor.Domain.GlobPattern do
   character is a literal.
   """
   @spec matches_recursive_pattern?(String.t(), String.t()) :: boolean()
-  def matches_recursive_pattern?(path, pattern) do
-    Regex.match?(to_regex(pattern, :recursive), path)
+  def matches_recursive_pattern?(path, pattern), do: path_matcher([pattern], true).(path)
+
+  @doc """
+  A predicate that is `true` for a path matching any of `patterns`: each as
+  `matches_recursive_pattern?/2` matches it when `recursive?` is truthy, else
+  as `matches_pattern?/2` does. The patterns are compiled once, when the
+  predicate is made, so a caller testing many paths against the same globs
+  (a rule's `paths`, over every file of a run) does not compile them again for
+  each path.
+  """
+  @spec path_matcher([String.t()], boolean() | nil) :: (String.t() -> boolean())
+  def path_matcher(patterns, recursive?) do
+    flavor = if recursive?, do: :recursive, else: :path
+    regexes = Enum.map(patterns, &to_regex(&1, flavor))
+
+    fn path -> Enum.any?(regexes, &Regex.match?(&1, path)) end
   end
 
   @doc """
