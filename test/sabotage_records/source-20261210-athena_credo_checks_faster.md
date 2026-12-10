@@ -493,3 +493,60 @@ a69ee7b50a39	lib/anchor/check/source.ex	Anchor.Check.Source.ast/1	narrow_clause	
 e146178b0545	lib/anchor/check/source.ex	Anchor.Check.Source.ast/1	narrow_clause	killed	test/anchor/check/source_test.exs:99 test a parseable source file not marked valid is re-parsed to the same AST
 703f5ec52e83	lib/anchor/check/source.ex	Anchor.Check.Source.ast/1	return_input	killed	test/anchor/check/source_test.exs:56 test a valid file's AST is the one its source parses to, for every special name ; test/anchor/check/source_test.exs:71 test two contents under one path give each its own AST: the read is keyed by content ; test/anchor/check/source_test.exs:125 test a valid source file Credo never loaded raises, as the re-parse does ; test/anchor/check/source_test.exs:87 test a valid file's AST comes from Credo's table, not from a fresh parse ; test/anchor/check/source_test.exs:44 test a valid file's AST is the one its source parses to, for every fixture source ; test/anchor/check/source_test.exs:115 test an empty valid file is its parsed AST, never an error and never a missing AST
 ```
+
+## Hand sabotage: the fixture-set guard of `source_test.exs`
+
+The generated run lists "the fixture set is not empty" as still lacking a red:
+no mutant of `lib/` can fail it, because it guards the test file itself. If the
+fixture glob matched nothing, the equality row over every fixture source would
+pass over an empty list. H9 mutates the test file's glob to a directory that
+does not exist, at 478650f; the file was restored with `cp` and checked equal
+to the commit.
+
+- **Code under test:** `test/anchor/check/source_test.exs` (its `@fixture_sources`)
+- **Suite run:** `mix test --max-cases 2 test/anchor/check/source_test.exs`
+
+| # | Mutation | Tests failed | Failure string |
+|---|---|---|---|
+| H9 | the fixture glob matches nothing | 1 | the fixture-set guard; see the output below |
+
+### H9 at 478650f: the fixture glob matches nothing (killed, 1 failure)
+
+```diff
+diff --git a/test/anchor/check/source_test.exs b/test/anchor/check/source_test.exs
+index db810f7..25e8920 100644
+--- a/test/anchor/check/source_test.exs
++++ b/test/anchor/check/source_test.exs
+@@ -14,7 +14,7 @@ defmodule Anchor.Check.SourceTest do
+   alias Anchor.Check.Source
+   alias Credo.SourceFile
+ 
+-  @fixture_sources Path.wildcard("test/fixtures/**/*.{ex,exs}")
++  @fixture_sources Path.wildcard("test/fixtures/no_such_dir/**/*.{ex,exs}")
+ 
+   @special_names "test/fixtures/special_variable_names.txt"
+                  |> File.read!()
+```
+
+Output (whole, as printed):
+
+```text
+Compiling 33 files (.ex)
+Generated anchor app
+Running ExUnit with seed: 217170, max_cases: 2
+
+.......
+
+  1) test the fixture set is not empty, so the equality rows below compare something (Anchor.Check.SourceTest)
+     test/anchor/check/source_test.exs:40
+     Assertion with > failed
+     code:  assert length(@fixture_sources) > 10
+     left:  0
+     right: 10
+     stacktrace:
+       test/anchor/check/source_test.exs:41: (test)
+
+.
+Finished in 0.1 seconds (0.1s async, 0.00s sync)
+9 tests, 1 failure
+```

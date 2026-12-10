@@ -803,3 +803,256 @@ None.
 2138ecb7cb69	lib/anchor/domain/checks/no_dependency.ex	Anchor.Domain.Checks.NoDependency.detect_violations/3	narrow_clause	killed	test/anchor/domain/checks/no_dependency_detector_test.exs:49 test another context, or no module name, scopes the same-context pattern away ; test/anchor/domain/checks/no_dependency_detector_test.exs:39 test the file's context is its first module's leading segments, with or without Elixir. ; test/anchor/domain/checks/no_dependency_allowed_callers_test.exs:370 test dynamic calls a dynamic call exempt under one rule names only the rules that still apply ; test/anchor/domain/checks/no_dependency_allowed_callers_test.exs:284 test allowed_callers with forbidden_functions (match: call) every row reports exactly its expected lines ; test/anchor/domain/checks/no_dependency_allowed_callers_test.exs:309 test the exemption is per rule every relation of the rule is exempt for the caller, and only for it ; test/anchor/domain/checks/no_dependency_allowed_callers_test.exs:383 test what allowed_callers does not exempt an unresolvable directive in the allowed caller is still reported ; test/anchor/domain/checks/no_dependency_allowed_callers_test.exs:284 test allowed_callers with forbidden_patterns (match: call) every row reports exactly its expected lines ; test/anchor/domain/checks/no_dependency_allowed_callers_test.exs:284 test allowed_callers with forbidden_patterns (match: reference) every row reports exactly its expected lines ; test/anchor/domain/checks/no_dependency_allowed_callers_test.exs:365 test dynamic calls a dynamic call in a caller that is not listed is reported ; test/anchor/domain/checks/no_dependency_allowed_callers_test.exs:284 test allowed_callers with forbidden_modules (match: reference) every row reports exactly its expected lines ; test/anchor/domain/checks/no_dependency_allowed_callers_test.exs:284 test allowed_callers with forbidden_modules (match: call) every row reports exactly its expected lines ; test/anchor/domain/checks/no_dependency_allowed_callers_test.exs:360 test dynamic calls a dynamic call in the allowed caller is not reported ; test/anchor/domain/checks/no_dependency_allowed_callers_test.exs:333 test the exemption is per rule same_context scoping still applies to the callers that are not listed ; test/anchor/domain/checks/no_dependency_allowed_callers_test.exs:298 test the exemption is per rule a caller allowed by one rule is still reported by a rule that does not list it ; test/anchor/domain/checks/no_dependency_allowed_callers_test.exs:284 test allowed_callers with forbidden_functions (match: reference) every row reports exactly its expected lines ; test/anchor/domain/checks/no_dependency_forbidden_functions_test.exs:342 test the violations a module-level rule keeps the documented dynamic-dispatch boundary ; test/anchor/domain/checks/no_dependency_forbidden_functions_test.exs:296 test the violations the same function called twice is reported at each call line ; test/anchor/domain/checks/no_dependency_forbidden_functions_test.exs:309 test the violations a dynamic call site is reported once, not once per rule ; test/anchor/domain/checks/no_dependency_forbidden_functions_test.exs:368 test Kernel functions every row reports exactly its expected violations ; test/anchor/domain/checks/no_dependency_forbidden_functions_test.exs:406 test module-level call mode reaches the module through every call shape (DND-1280) every shape reports the module at its line ; test/anchor/domain/checks/no_dependency_forbidden_functions_test.exs:273 test the violations a call of unknown arity names the function without an arity ; test/anchor/domain/checks/no_dependency_forbidden_functions_test.exs:260 test the violations a resolved call names the function it reached, at its line ; test/anchor/domain/checks/no_dependency_forbidden_functions_test.exs:334 test the violations forbidden_functions and forbidden_modules report side by side ; test/anchor/domain/checks/no_dependency_forbidden_functions_test.exs:419 test module-level call mode reaches the module through every call shape (DND-1280) defdelegate to another module is not a dependency on the forbidden one ; test/anchor/domain/checks/no_dependency_forbidden_functions_test.exs:240 test forbidden_functions over every call shape (match: reference) every row reports exactly its expected violations ; test/anchor/domain/checks/no_dependency_forbidden_functions_test.exs:240 test forbidden_functions over every call shape (match: call) every row reports exactly its expected violations ; test/anchor/domain/checks/no_dependency_forbidden_functions_test.exs:325 test the violations a dynamic call no applicable rule could be reached by is not reported ; test/anchor/domain/checks/no_dependency_forbidden_functions_test.exs:316 test the violations a call through an unresolvable alias is reported through its directive ; test/anchor/domain/checks/no_dependency_forbidden_functions_test.exs:302 test the violations each distinct arity is its own violation ; test/anchor/domain/checks/no_dependency_forbidden_functions_test.exs:283 test the violations a dynamic call names what it could reach, and says how to fix it ; test/anchor/domain/checks/no_dependency_test.exs:469 test detect_violations/2 — site order violations are in ascending line order across owners, with allowed callers ; test/anchor/domain/checks/no_dependency_test.exs:443 test detect_violations/2 — forbidden_patterns metacharacters (DND-1292) a `+` in a forbidden pattern is a literal ; test/anchor/domain/checks/no_dependency_test.exs:229 test detect_violations/3 — same_context scoping (Gap F) does not flag a forbidden_patterns match in a different context ; test/anchor/domain/checks/no_dependency_test.exs:120 test detect_violations/2 — forbidden_patterns and match (Gap A + A') match: :reference flags an inert alias held as a map value ; test/anchor/domain/checks/no_dependency_test.exs:331 test detect_violations/3 — same_context scoping (Gap F) nil file_context reports nothing for a scoped pattern match (deny-side default) ; test/anchor/domain/checks/no_dependency_test.exs:149 test detect_violations/2 — forbidden_patterns and match (Gap A + A') match: :call flags a real call on the forbidden pattern ; test/anchor/domain/checks/no_dependency_test.exs:548 test detect_violations/2 — several forbidden patterns a dependency matched by any one of a rule's forbidden patterns is reported ; test/anchor/domain/checks/no_dependency_test.exs:248 test detect_violations/3 — same_context scoping (Gap F) same_context: false flags a cross-context pattern match (regression guard) ; test/anchor/domain/checks/no_dependency_test.exs:268 test detect_violations/3 — same_context scoping (Gap F) absent same_context is identical to detect_violations/2 ; test/anchor/domain/checks/no_dependency_test.exs:76 test detect_violations/2 — forbidden_patterns and match (Gap A + A') forbidden_modules and forbidden_patterns both fire ; test/anchor/domain/checks/no_dependency_test.exs:391 test detect_violations/3 — same_context scoping (Gap F) preserves the dep's first-reference line and inspect/1 trigger ; test/anchor/domain/checks/no_dependency_test.exs:63 test detect_violations/2 — forbidden_patterns and match (Gap A + A') the pattern is dot-bounded — AdaptersHelper does not match *.Adapters.* ; test/anchor/domain/checks/no_dependency_test.exs:208 test detect_violations/3 — same_context scoping (Gap F) flags a forbidden_patterns match that shares the file's context ; test/anchor/domain/checks/no_dependency_test.exs:535 test detect_violations/3 — no rules with a rule, the same file reports the unresolvable alias ; test/anchor/domain/checks/no_dependency_test.exs:506 test detect_violations/2 — an AST that carries no line the same holds for a rule with allowed callers ; test/anchor/domain/checks/no_dependency_test.exs:288 test detect_violations/3 — same_context scoping (Gap F) an exact forbidden_modules match is reported even under same_context ; test/anchor/domain/checks/no_dependency_test.exs:419 test detect_violations/2 — forbidden_patterns metacharacters (DND-1292) positive control: the same source is flagged by the plain `*.Web.*` ; test/anchor/domain/checks/no_dependency_test.exs:431 test detect_violations/2 — forbidden_patterns metacharacters (DND-1292) a `?` in a forbidden pattern is a literal ; test/anchor/domain/checks/no_dependency_test.exs:28 test detect_violations/2 — forbidden_patterns and match (Gap A + A') forbidden_patterns flags a matching dependency ; test/anchor/domain/checks/no_dependency_test.exs:50 test detect_violations/2 — forbidden_patterns and match (Gap A + A') a Domain-only file passes the pattern rule ; test/anchor/domain/checks/no_dependency_test.exs:180 test detect_violations/2 — forbidden_patterns and match (Gap A + A') a clean file passes under both selectors ; test/anchor/domain/checks/no_dependency_test.exs:312 test detect_violations/3 — same_context scoping (Gap F) does not flag a pattern match when neither side has context_depth segments ; test/anchor/domain/checks/no_dependency_test.exs:350 test detect_violations/3 — same_context scoping (Gap F) reports only the same-context dep among mixed deps ; test/anchor/domain/checks/no_dependency_test.exs:165 test detect_violations/2 — forbidden_patterns and match (Gap A + A') an Erlang-atom forbidden_modules entry flags a remote atom call ; test/anchor/domain/checks/no_dependency_test.exs:372 test detect_violations/3 — same_context scoping (Gap F) context_depth: 3 treats sibling depth-3 contexts as different ; test/anchor/domain/checks/no_dependency_test.exs:499 test detect_violations/2 — an AST that carries no line a forbidden module referenced twice is one violation, at no line ; test/anchor/domain/checks/no_dependency_test.exs:136 test detect_violations/2 — forbidden_patterns and match (Gap A + A') match: :call passes an inert alias held as a map value ; test/anchor/domain/checks/no_dependency_test.exs:100 test detect_violations/2 — forbidden_patterns and match (Gap A + A') a pattern-matched module referenced twice is reported at each reference line ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:500 test violation line points at the resolved reference reference mode reports a multi-alias element's line ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:223 test an aliased target is reported (match: call) forbidding the short name does not match an alias of another module ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:113 test an aliased target is reported (match: call) alias :erlang_mod, as: M then M.f() resolves to the atom ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:101 test an aliased target is reported (match: call) require A.B, as: C then C.m() ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:175 test an aliased target is reported (match: reference) import A.B then bare f() ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:295 test resolution is lexically scoped (match: :call) an alias applies only after it is declared ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:101 test an aliased target is reported (match: reference) require A.B, as: C then C.m() ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:235 test an aliased target is reported (match: reference) a multi-alias does not report its bare prefix ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:235 test an aliased target is reported (match: call) a multi-alias does not report its bare prefix ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:486 test violation line points at the resolved reference a module called twice is reported at each call ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:546 test an unresolvable directive is reported, never read as no dependency (match: call) is reported once per file, not once per rule ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:125 test an aliased target is reported (match: reference) an alias declared in an outer module is visible in a nested module ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:372 test import only:/except: narrow which bare calls resolve (match: :call) a later import of the same module replaces the earlier filter ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:175 test an aliased target is reported (match: call) import A.B then bare f() ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:534 test an unresolvable directive is reported, never read as no dependency (match: call) import with a non-literal target ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:187 test an aliased target is reported (match: reference) import A.B, only: [f: 0] then f() ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:199 test an aliased target is reported (match: reference) import A.B, except: [g: 1] then f() ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:76 test an aliased target is reported (match: reference) multi-alias with a multi-segment element aliases its last segment ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:336 test import only:/except: narrow which bare calls resolve (match: :call) only: [f: 0] does not claim a bare call to another name ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:562 test an unresolvable directive is reported, never read as no dependency (match: call) a non-literal directive inside a quote stays opaque ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:62 test an aliased target is reported (match: call) multi-alias alias A.{B, C} then B.f() and C.f() ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:280 test resolution is lexically scoped (match: :call) an alias inside a function body does not leak to the next function ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:562 test an unresolvable directive is reported, never read as no dependency (match: reference) a non-literal directive inside a quote stays opaque ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:153 test an aliased target is reported (match: call) alias __MODULE__.Sub then Sub.f() ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:62 test an aliased target is reported (match: reference) multi-alias alias A.{B, C} then B.f() and C.f() ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:165 test an aliased target is reported (match: reference) __MODULE__.Sub.f() ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:413 test import only:/except: narrow which bare calls resolve (match: :call) import Kernel, except: hands a Kernel name to an unrestricted import ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:360 test import only:/except: narrow which bare calls resolve (match: :call) except: [f: 0] does not claim f/0 ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:518 test an unresolvable directive is reported, never read as no dependency (match: reference) alias with a non-literal target ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:165 test an aliased target is reported (match: call) __MODULE__.Sub.f() ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:139 test an aliased target is reported (match: call) a nested defmodule aliases its name in the enclosing module ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:518 test an unresolvable directive is reported, never read as no dependency (match: call) alias with a non-literal target ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:474 test violation line points at the resolved reference call mode reports the imported bare call's line ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:546 test an unresolvable directive is reported, never read as no dependency (match: reference) is reported once per file, not once per rule ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:320 test resolution is lexically scoped (match: :call) an import in one module does not resolve bare calls in its sibling ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:462 test violation line points at the resolved reference call mode reports the aliased call's line ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:199 test an aliased target is reported (match: call) import A.B, except: [g: 1] then f() ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:211 test an aliased target is reported (match: reference) a same-named module that is not the target is not reported ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:76 test an aliased target is reported (match: call) multi-alias with a multi-segment element aliases its last segment ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:438 test import only:/except: narrow which bare calls resolve (match: :call) a local capture &f/1 resolves through the import ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:88 test an aliased target is reported (match: call) an alias of an alias resolves through the first ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:307 test resolution is lexically scoped (match: :call) a later alias of the same short name replaces the earlier one ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:399 test import only:/except: narrow which bare calls resolve (match: :call) Kernel calls, attributes and def heads are not claimed by an unrestricted import ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:38 test an aliased target is reported (match: reference) alias A.B then B.f() ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:50 test an aliased target is reported (match: reference) alias A.B, as: C then C.f() ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:153 test an aliased target is reported (match: reference) alias __MODULE__.Sub then Sub.f() ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:385 test import only:/except: narrow which bare calls resolve (match: :call) a local function is not claimed by an unrestricted import ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:187 test an aliased target is reported (match: call) import A.B, only: [f: 0] then f() ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:426 test import only:/except: narrow which bare calls resolve (match: :call) a piped bare call counts the piped argument toward its arity ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:266 test resolution is lexically scoped (match: :call) an alias in one top-level module does not apply in the next ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:534 test an unresolvable directive is reported, never read as no dependency (match: reference) import with a non-literal target ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:223 test an aliased target is reported (match: reference) forbidding the short name does not match an alias of another module ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:38 test an aliased target is reported (match: call) alias A.B then B.f() ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:139 test an aliased target is reported (match: reference) a nested defmodule aliases its name in the enclosing module ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:50 test an aliased target is reported (match: call) alias A.B, as: C then C.f() ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:125 test an aliased target is reported (match: call) an alias declared in an outer module is visible in a nested module ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:113 test an aliased target is reported (match: reference) alias :erlang_mod, as: M then M.f() resolves to the atom ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:88 test an aliased target is reported (match: reference) an alias of an alias resolves through the first ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:211 test an aliased target is reported (match: call) a same-named module that is not the target is not reported ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:250 test resolution is lexically scoped (match: :call) an alias inside a nested module does not leak to its sibling ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:348 test import only:/except: narrow which bare calls resolve (match: :call) only: [f: 0] does not claim f with another arity ; test/anchor/domain/checks/no_dependency_alias_resolution_test.exs:450 test import only:/except: narrow which bare calls resolve (match: :call) an import directive alone is not a call
 cc69323a8c3c	lib/anchor/domain/checks/no_dependency.ex	Anchor.Domain.Checks.NoDependency.detect_violations/3	narrow_clause	killed	test/anchor/domain/checks/no_dependency_test.exs:531 test detect_violations/3 — no rules with no rules, even an unresolvable alias is not reported
 ```
+
+## Hand sabotage after review: H6, H7 and H8 on the code as it now stands
+
+The review commit moved the any-pattern row into its own describe
+(`detect_violations/2 — several forbidden patterns`, line 547). The same three
+mutants were run again, at 478650f, against the generic-name suites plus both
+describes, with the same apply / run / restore / cmp discipline.
+
+- **Code under test:** `Anchor.Domain.Checks.NoDependency.detect_violations/3`, `pattern_forbidden?/5`
+- **Suite run:** `mix test --max-cases 2 test/anchor/domain/checks/no_dependency_detector_test.exs test/anchor/domain/checks/no_dependency_alias_resolution_test.exs test/anchor/domain/checks/no_dependency_allowed_callers_test.exs test/anchor/domain/checks/no_dependency_forbidden_functions_test.exs test/anchor/domain/checks/no_dependency_test.exs:523 test/anchor/domain/checks/no_dependency_test.exs:547`
+
+| # | Mutation | Tests failed | Failure string |
+|---|---|---|---|
+| H6 | the forbidden-pattern operand is never true | 6 | see the output below |
+| H7 | the `in_scope?` operand is always true | 1 | see the output below |
+| H8 | compile only a rule's first forbidden pattern | 1 | the any-pattern row; see the output below |
+
+### H6 at 478650f: the forbidden-pattern operand is never true (killed, 6 failures)
+
+```diff
+diff --git a/lib/anchor/domain/checks/no_dependency.ex b/lib/anchor/domain/checks/no_dependency.ex
+index 3e81160..782865d 100644
+--- a/lib/anchor/domain/checks/no_dependency.ex
++++ b/lib/anchor/domain/checks/no_dependency.ex
+@@ -362,7 +362,7 @@ defmodule Anchor.Domain.Checks.NoDependency do
+          context_depth,
+          file_context
+        ) do
+-    forbidden_pattern?.(to_string(dependency)) and
++    forbidden_pattern?.(to_string(dependency)) == :__sabotage_never__ and
+       in_scope?(dependency, same_context, context_depth, file_context)
+   end
+ 
+```
+
+Output (whole, as printed):
+
+```text
+Compiling 34 files (.ex)
+Generated anchor app
+Running ExUnit with seed: 761921, max_cases: 2
+Excluding tags: [:test]
+Including tags: [location: "test/anchor/domain/checks/no_dependency_detector_test.exs", location: "test/anchor/domain/checks/no_dependency_alias_resolution_test.exs", location: "test/anchor/domain/checks/no_dependency_allowed_callers_test.exs", location: "test/anchor/domain/checks/no_dependency_forbidden_functions_test.exs", location: {"test/anchor/domain/checks/no_dependency_test.exs", 523}, location: {"test/anchor/domain/checks/no_dependency_test.exs", 547}]
+
+..
+
+  1) test the file's context is its first module's leading segments, with or without Elixir. (Anchor.Domain.Checks.NoDependencyDetectorTest)
+     test/anchor/domain/checks/no_dependency_detector_test.exs:39
+     ** (MatchError) no match of right hand side value:
+
+         []
+
+     code: for names <- [
+     stacktrace:
+       test/anchor/domain/checks/no_dependency_detector_test.exs:45: anonymous fn/2 in Anchor.Domain.Checks.NoDependencyDetectorTest."test the file's context is its first module's leading segments, with or without Elixir."/1
+       (elixir 1.19.4) lib/enum.ex:2520: Enum."-reduce/3-lists^foldl/2-0-"/3
+       test/anchor/domain/checks/no_dependency_detector_test.exs:40: (test)
+
+..
+
+  2) test allowed_callers with forbidden_patterns (match: reference) every row reports exactly its expected lines (Anchor.Domain.Checks.NoDependencyAllowedCallersTest)
+     test/anchor/domain/checks/no_dependency_allowed_callers_test.exs:284
+     a caller that is not listed: want [2], got []
+     two modules in one file: the second cannot launder through the first: want [6], got []
+     two modules in one file: the first cannot launder through the second: want [2], got []
+     two modules in one file, both calling: only the unlisted one is reported: want [6], got []
+     two unlisted modules calling: each call is reported at its own line: want [2, 6], got []
+     one unlisted module calling twice: each call is reported at its own line: want [2, 3], got []
+     an allowed module nested in an unlisted one: the parent's call is not: want [6], got []
+     an unlisted module nested in an allowed one: the child's call is not allowed: want [3], got []
+     a module with the allowed name nested elsewhere is another module: want [3], got []
+     a parent namespace of the allowed caller is not the caller: want [2], got []
+     a child namespace of the allowed caller is not the caller: want [2], got []
+     top-level code belongs to no module: want [1], got []
+     a quote inside the allowed caller runs in the macro's caller: want [4], got []
+     a non-literal defmodule inside the allowed caller names no module: want [3], got []
+     a defimpl inside the allowed caller is the impl module, not the caller: want [3], got []
+     a defimpl for: a list defines several modules, so it is never exempt: want [2], got []
+     a defimpl's call is not the enclosing module's: want [3], got []
+     a defprotocol nested in the allowed caller is its own module: want [3], got []
+     an alias in the allowed parent does not exempt the child that uses it: want [5], got []
+     a top-level alias cannot dress another module in the allowed name: want [3], got []
+     no allowed callers: every caller is reported: want [2], got []
+     code: assert failures == [], Enum.join(failures, "\n")
+     stacktrace:
+       test/anchor/domain/checks/no_dependency_allowed_callers_test.exs:292: (test)
+
+..
+
+  3) test the exemption is per rule every relation of the rule is exempt for the caller, and only for it (Anchor.Domain.Checks.NoDependencyAllowedCallersTest)
+     test/anchor/domain/checks/no_dependency_allowed_callers_test.exs:309
+     Assertion with == failed
+     code:  assert source |> detect([rule]) |> Enum.map(&{&1.trigger, &1.line}) == [
+              {"Bad.Repo", 7},
+              {"Bad.Repo.insert/1", 7}
+            ]
+     left:  [{"Bad.Repo.insert/1", 7}]
+     right: [{"Bad.Repo", 7}, {"Bad.Repo.insert/1", 7}]
+     stacktrace:
+       test/anchor/domain/checks/no_dependency_allowed_callers_test.exs:329: (test)
+
+
+
+  4) test the exemption is per rule same_context scoping still applies to the callers that are not listed (Anchor.Domain.Checks.NoDependencyAllowedCallersTest)
+     test/anchor/domain/checks/no_dependency_allowed_callers_test.exs:333
+     Assertion with == failed
+     code:  assert Enum.map(NoDependency.detect_violations(ast(source), [rule], ["App"]), & &1.line) == [6]
+     left:  []
+     right: [6]
+     stacktrace:
+       test/anchor/domain/checks/no_dependency_allowed_callers_test.exs:352: (test)
+
+.
+
+  5) test allowed_callers with forbidden_patterns (match: call) every row reports exactly its expected lines (Anchor.Domain.Checks.NoDependencyAllowedCallersTest)
+     test/anchor/domain/checks/no_dependency_allowed_callers_test.exs:284
+     a caller that is not listed: want [2], got []
+     two modules in one file: the second cannot launder through the first: want [6], got []
+     two modules in one file: the first cannot launder through the second: want [2], got []
+     two modules in one file, both calling: only the unlisted one is reported: want [6], got []
+     two unlisted modules calling: each call is reported at its own line: want [2, 6], got []
+     one unlisted module calling twice: each call is reported at its own line: want [2, 3], got []
+     an allowed module nested in an unlisted one: the parent's call is not: want [6], got []
+     an unlisted module nested in an allowed one: the child's call is not allowed: want [3], got []
+     a module with the allowed name nested elsewhere is another module: want [3], got []
+     a parent namespace of the allowed caller is not the caller: want [2], got []
+     a child namespace of the allowed caller is not the caller: want [2], got []
+     top-level code belongs to no module: want [1], got []
+     a quote inside the allowed caller runs in the macro's caller: want [4], got []
+     a non-literal defmodule inside the allowed caller names no module: want [3], got []
+     a defimpl inside the allowed caller is the impl module, not the caller: want [3], got []
+     a defimpl for: a list defines several modules, so it is never exempt: want [2], got []
+     a defimpl's call is not the enclosing module's: want [3], got []
+     a defprotocol nested in the allowed caller is its own module: want [3], got []
+     an alias in the allowed parent does not exempt the child that uses it: want [5], got []
+     a top-level alias cannot dress another module in the allowed name: want [3], got []
+     no allowed callers: every caller is reported: want [2], got []
+     code: assert failures == [], Enum.join(failures, "\n")
+     stacktrace:
+       test/anchor/domain/checks/no_dependency_allowed_callers_test.exs:292: (test)
+
+.....................
+
+  6) test detect_violations/2 — several forbidden patterns a dependency matched by any one of a rule's forbidden patterns is reported (Anchor.Domain.Checks.NoDependencyTest)
+     test/anchor/domain/checks/no_dependency_test.exs:548
+     match (=) failed
+     code:  assert [%Violation{trigger: "MyApp.Infra.Repo", line: 2}] = detect(source, rule)
+     left:  [%Anchor.Domain.Violation{trigger: "MyApp.Infra.Repo", line: 2}]
+     right: []
+     stacktrace:
+       test/anchor/domain/checks/no_dependency_test.exs:561: (test)
+
+..............................................................
+Finished in 0.2 seconds (0.2s async, 0.00s sync)
+96 tests, 6 failures (26 excluded)
+```
+
+### H7 at 478650f: the in_scope? operand is always true (killed, 1 failure)
+
+```diff
+diff --git a/lib/anchor/domain/checks/no_dependency.ex b/lib/anchor/domain/checks/no_dependency.ex
+index 3e81160..864da5e 100644
+--- a/lib/anchor/domain/checks/no_dependency.ex
++++ b/lib/anchor/domain/checks/no_dependency.ex
+@@ -363,7 +363,7 @@ defmodule Anchor.Domain.Checks.NoDependency do
+          file_context
+        ) do
+     forbidden_pattern?.(to_string(dependency)) and
+-      in_scope?(dependency, same_context, context_depth, file_context)
++      (in_scope?(dependency, same_context, context_depth, file_context) or true)
+   end
+ 
+   # Gap F scoping gate. `same_context: false`/absent => every pattern match is in
+```
+
+Output (whole, as printed):
+
+```text
+Compiling 33 files (.ex)
+Generated anchor app
+Running ExUnit with seed: 457911, max_cases: 2
+Excluding tags: [:test]
+Including tags: [location: "test/anchor/domain/checks/no_dependency_detector_test.exs", location: "test/anchor/domain/checks/no_dependency_alias_resolution_test.exs", location: "test/anchor/domain/checks/no_dependency_allowed_callers_test.exs", location: "test/anchor/domain/checks/no_dependency_forbidden_functions_test.exs", location: {"test/anchor/domain/checks/no_dependency_test.exs", 523}, location: {"test/anchor/domain/checks/no_dependency_test.exs", 547}]
+
+
+
+  1) test another context, or no module name, scopes the same-context pattern away (Anchor.Domain.Checks.NoDependencyDetectorTest)
+     test/anchor/domain/checks/no_dependency_detector_test.exs:49
+     Assertion with == failed
+     code:  assert detect(["Elixir.Other.Ctx.Mod"]) == []
+     left:  [
+              %Anchor.Domain.Violation{
+                line: 2,
+                trigger: "MyApp.Contacts.Managers.Bar",
+                message: "Module has forbidden direct dependency on MyApp.Contacts.Managers.Bar. Fix: do not reference *.Managers.* from a module this rule selects; reach it through a module the rule allows",
+                filename: nil,
+                kind: :rule,
+                key: nil,
+                rule_id: nil,
+                enforcement: :enforce
+              }
+            ]
+     right: []
+     stacktrace:
+       test/anchor/domain/checks/no_dependency_detector_test.exs:50: (test)
+
+...............................................................................................
+Finished in 0.3 seconds (0.3s async, 0.00s sync)
+96 tests, 1 failure (26 excluded)
+```
+
+### H8 at 478650f: only the first forbidden pattern (killed, 1 failure)
+
+```diff
+diff --git a/lib/anchor/domain/checks/no_dependency.ex b/lib/anchor/domain/checks/no_dependency.ex
+index 3e81160..b8762c6 100644
+--- a/lib/anchor/domain/checks/no_dependency.ex
++++ b/lib/anchor/domain/checks/no_dependency.ex
+@@ -158,7 +158,7 @@ defmodule Anchor.Domain.Checks.NoDependency do
+       forbidden_modules = rule.forbidden_modules || []
+ 
+       forbidden_pattern? =
+-        GlobPattern.module_pattern_matcher(Map.get(rule, :forbidden_patterns, []) || [])
++        GlobPattern.module_pattern_matcher(Enum.take(Map.get(rule, :forbidden_patterns, []) || [], 1))
+ 
+       same_context = Map.get(rule, :same_context, false)
+       context_depth = Map.get(rule, :context_depth, 2)
+```
+
+Output (whole, as printed):
+
+```text
+Compiling 33 files (.ex)
+Generated anchor app
+Running ExUnit with seed: 901066, max_cases: 2
+Excluding tags: [:test]
+Including tags: [location: "test/anchor/domain/checks/no_dependency_detector_test.exs", location: "test/anchor/domain/checks/no_dependency_alias_resolution_test.exs", location: "test/anchor/domain/checks/no_dependency_allowed_callers_test.exs", location: "test/anchor/domain/checks/no_dependency_forbidden_functions_test.exs", location: {"test/anchor/domain/checks/no_dependency_test.exs", 523}, location: {"test/anchor/domain/checks/no_dependency_test.exs", 547}]
+
+................................
+
+  1) test detect_violations/2 — several forbidden patterns a dependency matched by any one of a rule's forbidden patterns is reported (Anchor.Domain.Checks.NoDependencyTest)
+     test/anchor/domain/checks/no_dependency_test.exs:548
+     match (=) failed
+     code:  assert [%Violation{trigger: "MyApp.Infra.Repo", line: 2}] = detect(source, rule)
+     left:  [%Anchor.Domain.Violation{trigger: "MyApp.Infra.Repo", line: 2}]
+     right: []
+     stacktrace:
+       test/anchor/domain/checks/no_dependency_test.exs:561: (test)
+
+...............................................................
+Finished in 0.2 seconds (0.2s async, 0.00s sync)
+96 tests, 1 failure (26 excluded)
+```
