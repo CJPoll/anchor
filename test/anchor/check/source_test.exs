@@ -80,6 +80,29 @@ defmodule Anchor.Check.SourceTest do
     refute first_ast == second_ast
   end
 
+  # The read is Credo's table, not a parse: with the table's source entry for
+  # one content replaced (through Credo's own service, for a content only this
+  # test has), the AST read is still the one Credo parsed at load. A re-parse
+  # would read the replaced source. The entry is put back after.
+  test "a valid file's AST comes from Credo's table, not from a fresh parse" do
+    source = "defmodule CachedOnly#{System.unique_integer([:positive])} do\nend\n"
+    source_file = SourceFile.parse(source, "lib/cached_only.ex")
+
+    Credo.Service.SourceFileSource.put(source_file, "defmodule Replaced do\nend\n")
+    on_exit(fn -> Credo.Service.SourceFileSource.put(source_file, source) end)
+
+    assert Source.ast(source_file) == {:ok, reparsed(source, "lib/cached_only.ex")}
+  end
+
+  # A source file not marked valid (built by hand, or copied with another
+  # status) is parsed from its source, as before: same AST.
+  test "a parseable source file not marked valid is re-parsed to the same AST" do
+    source = "defmodule NotMarked do\n  def a, do: 1\nend\n"
+    source_file = %{SourceFile.parse(source, "lib/not_marked.ex") | status: nil}
+
+    assert Source.ast(source_file) == {:ok, reparsed(source, "lib/not_marked.ex")}
+  end
+
   test "a file Credo could not parse is an error with the parser's line and message" do
     broken = SourceFile.parse("defmodule Broken do\n  def go(\nend\n", "lib/broken.ex")
 

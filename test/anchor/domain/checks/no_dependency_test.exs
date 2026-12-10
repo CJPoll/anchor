@@ -515,4 +515,28 @@ defmodule Anchor.Domain.Checks.NoDependencyTest do
                NoDependency.detect_violations(without_lines(ast(@unlined)), [rule])
     end
   end
+
+  # A file no rule selected is not analysed at all: the once-per-file report
+  # of an unresolvable directive belongs to a file some rule checks.
+  #
+  # Sabotage record: ../../../sabotage_records/no_dependency-20261210-athena_credo_checks_faster.md
+  describe "detect_violations/3 — no rules" do
+    @unresolved """
+    defmodule MyApp.Thing do
+      alias @target, as: T
+      def run, do: T.go()
+    end
+    """
+
+    test "with no rules, even an unresolvable alias is not reported" do
+      assert NoDependency.detect_violations(ast(@unresolved), [], nil) == []
+    end
+
+    test "with a rule, the same file reports the unresolvable alias" do
+      rule = %{forbidden_modules: [Sample.Repo], forbidden_patterns: []}
+
+      assert [%Violation{trigger: "alias"}] =
+               NoDependency.detect_violations(ast(@unresolved), [rule], nil)
+    end
+  end
 end
