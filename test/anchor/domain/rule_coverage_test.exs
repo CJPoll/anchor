@@ -52,6 +52,47 @@ defmodule Anchor.Domain.RuleCoverageTest do
       assert RuleCoverage.below_floor([pattern_rule, uses_rule], [@unparsed]) == []
     end
 
+    # One selector per rule counts every file of the run (its globs compiled
+    # once). Each rule's floor is set far above any count here, so every rule
+    # is reported and the table pins each rule's count; then the floors that
+    # decide which rules are reported: at zero, at the floor, just below it.
+    test "several rules over several files: each rule's selected-file count" do
+      files = [
+        @lib_a,
+        @lib_b,
+        @unparsed,
+        %{filename: "lib/web/c.ex", module_names: ["Elixir.App.Web.C"], uses: []},
+        %{filename: "test/c_test.exs", module_names: ["Elixir.App.CTest"], uses: [App.Base]}
+      ]
+
+      high = %{min_files: 100}
+
+      rows = [
+        {paths_rule(["lib/*.ex"], high), 3},
+        {paths_rule(["lib/**/*.ex"], Map.put(high, :recursive, true)), 4},
+        {paths_rule(["lib/**/*.ex"], high), 1},
+        {paths_rule(["lib/*.ex", "test/*.exs"], high), 4},
+        {paths_rule(["lib/(old/*.ex"], high), 0},
+        {paths_rule(["nothing/**"], Map.put(high, :recursive, true)), 0},
+        {Map.merge(%{type: :must_use_module, pattern: "App.Web.*"}, high), 2},
+        {Map.merge(%{type: :must_use_module, uses_module: "App.Base"}, high), 3}
+      ]
+
+      rules = Enum.map(rows, &elem(&1, 0))
+
+      assert RuleCoverage.below_floor(rules, files) == rows
+    end
+
+    test "a rule at its floor is not reported; one just below it and one at zero are" do
+      files = [@lib_a, @lib_b]
+      at_floor = paths_rule(["lib/*.ex"], %{min_files: 2})
+      just_below = paths_rule(["lib/*.ex"], %{min_files: 3})
+      zero = paths_rule(["test/*.ex"], %{min_files: 1})
+
+      assert RuleCoverage.below_floor([at_floor, just_below, zero], files) ==
+               [{just_below, 2}, {zero, 0}]
+    end
+
     test "a module-selector rule is counted by the parsed files it matches" do
       rule = %{type: :must_use_module, uses_module: "App.Base", min_files: 2}
 

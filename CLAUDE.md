@@ -40,6 +40,24 @@ Framework edge can acquire it, as it acquires lines):
 - `SingleControlFlow` - Ensures function clauses contain at most one control-flow structure
 - `NoTupleMatchInHead` - Prevents pattern matching on :ok/:error tuples in function heads
 
+Each check sweeps every file of the run, so per-file work is multiplied by the
+file count and by the number of checks. Two rules keep that sweep cheap
+without changing what any rule sees:
+- **Parse once.** `Anchor.Check.Source.ast/1` reads the AST Credo parsed when
+  it loaded a `:valid` file (`Credo.SourceFile.ast/1`, keyed by the file's
+  content hash), and re-parses only a file Credo could not parse or never
+  loaded. `test/anchor/check/source_test.exs` holds the read equal to the
+  re-parse over every fixture source.
+- **Compile a glob once, not once per item it is tested against.** Code that
+  tests one rule or glob against many files or names builds a predicate once
+  (`RuleMatching.selector/1`, `GlobPattern.path_matcher/2`,
+  `GlobPattern.module_pattern_matcher/1`) and calls it per item: Lint and
+  `RuleCoverage` build each rule's selector once per run, and `NoDependency`
+  compiles a rule's `forbidden_patterns` once per file, not once per
+  dependency. The per-call functions (`rule_matches_file?/2`,
+  `matches_pattern?/2`, ...) are those predicates applied once, so there is
+  one implementation of each; a caller that tests one glob once may use them.
+
 ### Buckets (ADR 001)
 
 Every module is in one bucket; the full table, with why, is in

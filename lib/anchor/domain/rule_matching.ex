@@ -56,8 +56,8 @@ defmodule Anchor.Domain.RuleMatching do
   with none of those selectors returns `false` (deny by default).
   """
   #
-  # Clause precedence is deliberate: `paths` first, then module `pattern`, then
-  # `uses_module`, then deny-by-default. The first clause is guarded on a
+  # Clause precedence (in `selector/1`) is deliberate: `paths` first, then
+  # module `pattern`, then `uses_module`, then deny-by-default. The first clause is guarded on a
   # NON-EMPTY `paths` list (`is_list(paths) and paths != []`) so that an
   # absent/empty `paths` falls through to the `pattern`/`uses_module` selectors
   # instead of shadowing them (Gap D fix, DND-140). Previously
@@ -68,26 +68,33 @@ defmodule Anchor.Domain.RuleMatching do
   # `nil`, and this guard additionally treats an explicit `[]` as "no path
   # selector", so both channels select correctly.
   @spec rule_matches_file?(map(), facts()) :: boolean()
-  def rule_matches_file?(%{paths: paths, recursive: recursive}, %{filename: filename})
-      when is_list(paths) and paths != [] do
-    Enum.any?(paths, fn pattern ->
-      if recursive do
-        GlobPattern.matches_recursive_pattern?(filename, pattern)
-      else
-        GlobPattern.matches_pattern?(filename, pattern)
-      end
-    end)
+  def rule_matches_file?(rule, facts), do: selector(rule).(facts)
+
+  @doc """
+  The predicate `rule_matches_file?(rule, facts)` is, for any `facts`: the
+  rule's selector, with its globs compiled once, when the predicate is made.
+
+  A caller that tests one rule against many files (a check's rules over every
+  file of a run, a rule's selection floor) builds it once and calls it per
+  file, so no glob is compiled per file. `rule_matches_file?/2` is this
+  predicate applied once: there is one selection, never two that could
+  disagree.
+  """
+  @spec selector(map()) :: (facts() -> boolean())
+  def selector(%{paths: paths, recursive: recursive}) when is_list(paths) and paths != [] do
+    matches? = GlobPattern.path_matcher(paths, recursive)
+    fn %{filename: filename} -> matches?.(filename) end
   end
 
-  def rule_matches_file?(%{pattern: pattern}, %{module_names: module_names})
-      when is_binary(pattern) do
-    Enum.any?(module_names, &GlobPattern.matches_module_pattern?(&1, pattern))
+  def selector(%{pattern: pattern}) when is_binary(pattern) do
+    matches? = GlobPattern.module_pattern_matcher([pattern])
+    fn %{module_names: module_names} -> Enum.any?(module_names, matches?) end
   end
 
-  def rule_matches_file?(%{uses_module: uses_module}, %{uses: uses})
-      when is_binary(uses_module) do
-    Module.concat([uses_module]) in uses
+  def selector(%{uses_module: uses_module}) when is_binary(uses_module) do
+    module = Module.concat([uses_module])
+    fn %{uses: uses} -> module in uses end
   end
 
-  def rule_matches_file?(_rule, _facts), do: false
+  def selector(_rule), do: fn _facts -> false end
 end

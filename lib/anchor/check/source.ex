@@ -24,9 +24,25 @@ defmodule Anchor.Check.Source do
   parse. The error is data, not an empty AST (DND-1265): an empty AST reads as
   "a file with no dependencies", so every rule would pass over a file nothing
   checked. The caller reports it through `Anchor.Domain.Failures`.
+
+  ## Parsed once per run
+
+  A file Credo loaded and parsed itself (`status: :valid`) is read from
+  Credo's own AST table (`Credo.SourceFile.ast/1`), never parsed again. Credo
+  fills that table when it loads the file, with `Credo.Code.ast/1` over the
+  file's source, the call and parser options the re-parse below makes (only
+  the file name given to the parser differs, and it names a parse error,
+  never an AST node), and keys each entry by the SHA-256 of the file's
+  content: the AST read is the one the source parses to, in this run. Every
+  other source file (one Credo could not parse, or one built by hand) takes
+  the re-parse, unchanged. Before this, each Anchor check parsed every file
+  again, so a run of N checks parsed the tree N more times than Credo did.
   """
   @spec ast(Credo.SourceFile.t()) ::
           {:ok, Macro.t()} | {:error, {pos_integer() | nil, String.t()}}
+  def ast(%Credo.SourceFile{status: :valid} = source_file),
+    do: {:ok, Credo.SourceFile.ast(source_file)}
+
   def ast(source_file) do
     case Credo.Code.ast(source_file) do
       {:ok, ast} -> {:ok, ast}

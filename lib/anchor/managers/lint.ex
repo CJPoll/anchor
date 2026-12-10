@@ -136,6 +136,7 @@ defmodule Anchor.Managers.Lint do
           lines: Keyword.get(opts, :lines, %{}),
           analyzer: analyzer,
           rules: rules,
+          selectors: selectors(detector, rules),
           modules_map: modules_map,
           graph_crashes: graph_crashes,
           params: params,
@@ -144,9 +145,10 @@ defmodule Anchor.Managers.Lint do
           root: root!(opts, detector, rules)
         }
 
-        # Each file is parsed as it is checked and dropped afterwards, so a run
-        # never holds every file's AST at once. Only its facts are kept, for the
-        # selection floor.
+        # Each file's AST is acquired as it is checked (read from Credo's own
+        # table for a file Credo parsed, `Anchor.Check.Source.ast/1`) and
+        # dropped afterwards, so this run holds no file's AST past its turn.
+        # Only its facts are kept, for the selection floor.
         results = Enum.map(source_files, &result_for_file(&1, run_context))
 
         file_results =
@@ -280,13 +282,12 @@ defmodule Anchor.Managers.Lint do
   defp facts_crash(_violation, _run_context), do: []
 
   defp detect_for_file(source_file, ast, facts, run_context) do
-    %{detector: detector, rules: rules} = run_context
     # Gap F (DND-150): the file's facts (its own module names among them) are
     # computed ONCE here and reused for BOTH rule selection and the check
     # context — no second AST walk. The file's `module_names` are threaded into
     # the check context so `same_context` detection can derive the file's context.
     {baselined, plain} =
-      detector |> matching_rules(facts, rules) |> Enum.split_with(&baselined?/1)
+      run_context.selectors |> matching_rules(facts) |> Enum.split_with(&baselined?/1)
 
     violations = detect(source_file, ast, plain, facts, run_context)
 
@@ -468,12 +469,17 @@ defmodule Anchor.Managers.Lint do
       {:crashed, Failures.analysis_crash_violation(subject, kind, reason, __STACKTRACE__)}
   end
 
-  defp matching_rules(detector, facts, rules) do
-    rule_type = Detector.rule_type(detector)
+  # The check's own rules, in config order, each with its selector
+  # (`RuleMatching.selector/1`): built once per run, so a rule's globs are
+  # compiled once, not once per file.
+  defp selectors(detector, rules) do
+    detector
+    |> own_rules(rules)
+    |> Enum.map(&{&1, RuleMatching.selector(&1)})
+  end
 
-    rules
-    |> Enum.filter(&RuleMatching.rule_matches_type?(&1, rule_type))
-    |> Enum.filter(&RuleMatching.rule_matches_file?(&1, facts))
+  defp matching_rules(selectors, facts) do
+    for {rule, selects?} <- selectors, selects?.(facts), do: rule
   end
 
   # The facts of a file with no AST: its path only, marked unparsed so the floor

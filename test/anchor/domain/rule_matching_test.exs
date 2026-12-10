@@ -158,6 +158,74 @@ defmodule Anchor.Domain.RuleMatchingTest do
     end
   end
 
+  # A selector is built once per rule and called for every file of a run, so
+  # its globs are compiled once. These rows build ONE selector per rule and
+  # call it on several files, each with a literal expectation: a selector that
+  # kept state from one call to the next, or answered for the first file only,
+  # would fail a row. `rule_matches_file?/2` is the selector applied once, so
+  # the rows above reach the same code.
+  describe "selector/1 (one predicate per rule, called per file)" do
+    test "a paths selector answers each file by its path" do
+      selects? = RuleMatching.selector(%{paths: ["lib/web/**/*.ex", "lib/*.ex"], recursive: true})
+
+      rows = [
+        {"lib/web/a/b.ex", true},
+        {"lib/a.ex", true},
+        {"lib/domain/a.ex", false},
+        {"lib/web/a/b.ex", true}
+      ]
+
+      for {filename, expected} <- rows do
+        assert {filename, selects?.(facts(%{filename: filename}))} == {filename, expected}
+      end
+    end
+
+    test "a paths selector reads the rule's recursive flag" do
+      flat = RuleMatching.selector(%{paths: ["lib/**/*.ex"], recursive: false})
+      deep = RuleMatching.selector(%{paths: ["lib/**/*.ex"], recursive: true})
+
+      refute flat.(facts(%{filename: "lib/a/b/c.ex"}))
+      assert deep.(facts(%{filename: "lib/a/b/c.ex"}))
+    end
+
+    test "a pattern selector answers each file by its module names" do
+      selects? = RuleMatching.selector(%{pattern: "*.Schemas.*", paths: nil})
+
+      rows = [
+        {["Elixir.App.Schemas.User"], true},
+        {["Elixir.App.Service"], false},
+        {["Elixir.App.Service", "Elixir.App.Schemas.Org"], true},
+        {[], false}
+      ]
+
+      for {names, expected} <- rows do
+        assert {names, selects?.(facts(%{module_names: names}))} == {names, expected}
+      end
+    end
+
+    test "a uses_module selector answers each file by its uses" do
+      selects? = RuleMatching.selector(%{uses_module: "Ecto.Schema", paths: nil, pattern: nil})
+
+      assert selects?.(facts(%{uses: [Ecto.Schema]}))
+      refute selects?.(facts(%{uses: [Phoenix.LiveView]}))
+      assert selects?.(facts(%{uses: [Phoenix.LiveView, Ecto.Schema]}))
+    end
+
+    test "an empty paths list falls through to the pattern selector" do
+      selects? = RuleMatching.selector(%{paths: [], recursive: true, pattern: "*.Schemas.*"})
+
+      assert selects?.(facts(%{filename: "x.ex", module_names: ["Elixir.App.Schemas.U"]}))
+      refute selects?.(facts(%{filename: "x.ex", module_names: ["Elixir.App.Other"]}))
+    end
+
+    test "a rule with no selector selects no file" do
+      selects? = RuleMatching.selector(%{paths: nil, pattern: nil, uses_module: nil})
+
+      refute selects?.(facts())
+      refute selects?.(facts(%{filename: "lib/a.ex", module_names: ["Elixir.A"], uses: [A]}))
+    end
+  end
+
   describe "rule_matches_type?/2" do
     test "true when rule type equals the check's type" do
       assert RuleMatching.rule_matches_type?(

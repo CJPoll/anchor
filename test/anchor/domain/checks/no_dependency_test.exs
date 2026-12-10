@@ -515,4 +515,51 @@ defmodule Anchor.Domain.Checks.NoDependencyTest do
                NoDependency.detect_violations(without_lines(ast(@unlined)), [rule])
     end
   end
+
+  # A file no rule selected is not analysed at all: the once-per-file report
+  # of an unresolvable directive belongs to a file some rule checks.
+  #
+  # Sabotage record: ../../../sabotage_records/no_dependency-20261210-athena_credo_checks_faster.md
+  describe "detect_violations/3 — no rules" do
+    @unresolved """
+    defmodule MyApp.Thing do
+      alias @target, as: T
+      def run, do: T.go()
+    end
+    """
+
+    test "with no rules, even an unresolvable alias is not reported" do
+      assert NoDependency.detect_violations(ast(@unresolved), [], nil) == []
+    end
+
+    test "with a rule, the same file reports the unresolvable alias" do
+      rule = %{forbidden_modules: [Sample.Repo], forbidden_patterns: []}
+
+      assert [%Violation{trigger: "alias"}] =
+               NoDependency.detect_violations(ast(@unresolved), [rule], nil)
+    end
+  end
+
+  # A rule's `forbidden_patterns` are compiled into one matcher per rule; a
+  # dependency any one of them matches is forbidden, not only the first.
+  #
+  # Sabotage record: ../../../sabotage_records/no_dependency-20261210-athena_credo_checks_faster.md
+  describe "detect_violations/2 — several forbidden patterns" do
+    test "a dependency matched by any one of a rule's forbidden patterns is reported" do
+      source = """
+      defmodule MyApp.Thing do
+        def f, do: MyApp.Infra.Repo.all(q)
+      end
+      """
+
+      rule = %{
+        forbidden_modules: [],
+        forbidden_patterns: ["*.Web.*", "*.Infra.*", "*.Other.*"],
+        match: :reference
+      }
+
+      assert [%Violation{trigger: "MyApp.Infra.Repo", line: 2}] = detect(source, rule)
+      assert detect(source, %{rule | forbidden_patterns: ["*.Web.*", "*.Other.*"]}) == []
+    end
+  end
 end

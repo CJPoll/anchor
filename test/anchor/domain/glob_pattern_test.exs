@@ -153,6 +153,49 @@ defmodule Anchor.Domain.GlobPatternTest do
     end
   end
 
+  # The path matcher compiles a rule's `paths` once per run, so selection over
+  # every file of a run compiles no glob per file. `matches_pattern?/2` and
+  # `matches_recursive_pattern?/2` are built on it, so the tables in this file
+  # reach it through them; the rows here use literal expectations, as the
+  # module matcher's do.
+  describe "path_matcher/2" do
+    test "matches a path when any pattern matches it" do
+      matches? = GlobPattern.path_matcher(["lib/web/**/*.ex", "test/**/*_test.exs"], true)
+
+      assert matches?.("lib/web/a/b.ex")
+      assert matches?.("test/a_test.exs")
+      refute matches?.("lib/domain/a.ex")
+    end
+
+    test "each pattern and recursive flag gives each path the documented answer" do
+      rows = [
+        {"lib/a/b/c.ex", "lib/**/*.ex", true, true},
+        {"lib/a/b/c.ex", "lib/**/*.ex", false, false},
+        {"lib/a/b/c.ex", "lib/**/*.ex", nil, false},
+        {"lib/a.ex", "lib/**/*.ex", true, true},
+        {"lib/a.ex", "lib/*.ex", false, true},
+        {"lib/a/b.ex", "lib/*.ex", true, false},
+        {"lib/a/b.ex", "lib/*.ex", false, false},
+        {"lib/web", "lib/web/**", true, true},
+        {"./lib/a.ex", "lib/*.ex", false, false},
+        {"Lib/a.ex", "lib/*.ex", false, false},
+        {"lib/.hidden.ex", "lib/*.ex", false, true},
+        {"lib/c++/a.ex", "lib/c++/*.ex", false, true},
+        {"lib/c/a.ex", "lib/c++/*.ex", false, false}
+      ]
+
+      for {path, pattern, recursive?, expected} <- rows do
+        assert {path, pattern, recursive?, GlobPattern.path_matcher([pattern], recursive?).(path)} ==
+                 {path, pattern, recursive?, expected}
+      end
+    end
+
+    test "with no patterns, matches nothing" do
+      refute GlobPattern.path_matcher([], true).("lib/a.ex")
+      refute GlobPattern.path_matcher([], false).("lib/a.ex")
+    end
+  end
+
   # DND-1292: the glob syntax is `*` and (in recursive path globs) `**`, and
   # nothing else. Before this ticket only `.` was escaped, so every other regex
   # metacharacter in a glob was live regex: `allowed_functions: ["*?"]` was a

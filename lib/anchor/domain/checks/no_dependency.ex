@@ -156,7 +156,10 @@ defmodule Anchor.Domain.Checks.NoDependency do
     |> Enum.flat_map(fn rule ->
       dependencies = rule_dependencies(rule, Map.fetch!(dependencies_by_mode, rule_mode(rule)))
       forbidden_modules = rule.forbidden_modules || []
-      forbidden_patterns = Map.get(rule, :forbidden_patterns, []) || []
+
+      forbidden_pattern? =
+        GlobPattern.module_pattern_matcher(Map.get(rule, :forbidden_patterns, []) || [])
+
       same_context = Map.get(rule, :same_context, false)
       context_depth = Map.get(rule, :context_depth, 2)
 
@@ -165,7 +168,7 @@ defmodule Anchor.Domain.Checks.NoDependency do
         forbidden?(
           dependency,
           forbidden_modules,
-          forbidden_patterns,
+          forbidden_pattern?,
           same_context,
           context_depth,
           file_context
@@ -335,7 +338,7 @@ defmodule Anchor.Domain.Checks.NoDependency do
   defp forbidden?(
          dependency,
          forbidden_modules,
-         forbidden_patterns,
+         forbidden_pattern?,
          same_context,
          context_depth,
          file_context
@@ -343,15 +346,23 @@ defmodule Anchor.Domain.Checks.NoDependency do
     dependency in forbidden_modules or
       pattern_forbidden?(
         dependency,
-        forbidden_patterns,
+        forbidden_pattern?,
         same_context,
         context_depth,
         file_context
       )
   end
 
-  defp pattern_forbidden?(dependency, patterns, same_context, context_depth, file_context) do
-    matches_any_pattern?(dependency, patterns) and
+  # `forbidden_pattern?` is the rule's `forbidden_patterns` compiled once per
+  # rule (`GlobPattern.module_pattern_matcher/1`), not once per dependency.
+  defp pattern_forbidden?(
+         dependency,
+         forbidden_pattern?,
+         same_context,
+         context_depth,
+         file_context
+       ) do
+    forbidden_pattern?.(to_string(dependency)) and
       in_scope?(dependency, same_context, context_depth, file_context)
   end
 
@@ -385,11 +396,6 @@ defmodule Anchor.Domain.Checks.NoDependency do
   # would raise on it, so it is never called for one.
   defp dependency_segments(dependency) do
     if elixir_module?(dependency), do: Module.split(dependency), else: []
-  end
-
-  defp matches_any_pattern?(dependency, patterns) do
-    module_name = to_string(dependency)
-    Enum.any?(patterns, &GlobPattern.matches_module_pattern?(module_name, &1))
   end
 
   # `line` is one reference site of the dependency, as the analyzer
