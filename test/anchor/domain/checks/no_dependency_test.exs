@@ -532,6 +532,23 @@ defmodule Anchor.Domain.Checks.NoDependencyTest do
       assert NoDependency.detect_violations(ast(@unresolved), [], nil) == []
     end
 
+    test "a dependency matched by any one of a rule's forbidden patterns is reported" do
+      source = """
+      defmodule MyApp.Thing do
+        def f, do: MyApp.Infra.Repo.all(q)
+      end
+      """
+
+      rule = %{
+        forbidden_modules: [],
+        forbidden_patterns: ["*.Web.*", "*.Infra.*", "*.Other.*"],
+        match: :reference
+      }
+
+      assert [%Violation{trigger: "MyApp.Infra.Repo", line: 2}] = detect(source, rule)
+      assert detect(source, %{rule | forbidden_patterns: ["*.Web.*", "*.Other.*"]}) == []
+    end
+
     test "with a rule, the same file reports the unresolvable alias" do
       rule = %{forbidden_modules: [Sample.Repo], forbidden_patterns: []}
 
